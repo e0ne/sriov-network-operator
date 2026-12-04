@@ -20,8 +20,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"syscall"
-
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
 	sriovnetworkv1 "github.com/k8snetworkplumbingwg/sriov-network-operator/api/v1"
@@ -136,7 +134,7 @@ func NewGenericPlugin(helpers helper.HostHelpersInterface, options ...Option) (p
 		return nil, err
 	}
 	desiredKernelArgs := KargStateMapType{
-		consts.KernelArgPciRealloc:    helpers.IsKernelArgsSet(kargs, consts.KernelArgPciRealloc),
+		//consts.KernelArgPciRealloc:    helpers.IsKernelArgsSet(kargs, consts.KernelArgPciRealloc),
 		consts.KernelArgIntelIommu:    helpers.IsKernelArgsSet(kargs, consts.KernelArgIntelIommu),
 		consts.KernelArgIommuPt:       helpers.IsKernelArgsSet(kargs, consts.KernelArgIommuPt),
 		consts.KernelArgRdmaShared:    false,
@@ -263,10 +261,10 @@ func (p *GenericPlugin) Apply() error {
 
 	if err := p.helpers.ConfigSriovInterfaces(p.helpers, p.DesireState.Spec.Interfaces,
 		p.DesireState.Status.Interfaces, p.skipVFConfiguration); err != nil {
-		// Catch the "cannot allocate memory" error and try to use PCI realloc
-		if errors.Is(err, syscall.ENOMEM) {
-			p.enableDesiredKernelArgs(consts.KernelArgPciRealloc)
-		}
+		//// Catch the "cannot allocate memory" error and try to use PCI realloc
+		//if errors.Is(err, syscall.ENOMEM) {
+		//	p.enableDesiredKernelArgs(consts.KernelArgPciRealloc)
+		//}
 		return err
 	}
 
